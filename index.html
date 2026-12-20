@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Винный вечер во Второве — дегустация</title>
+<meta name="claude:search" content="Мобильное приложение для винной дегустации в Томском центре современной культуры: гость выбирает сет, листает карточки вин в форме арок свайпом, угадывает ароматы, наливает бокал пальцем, чтобы поставить оценку, и получает винное звание с карточкой для соцсетей. Тёмно-бордовый интерфейс с белыми картами улиц, как стены Пассажа Второва.">
+<meta name="description" content="Дегустация вин в Томском центре современной культуры: оцените вина сета и получите своё винное звание.">
+<meta name="theme-color" content="#120A0C">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath d=%22M6 30V16a10 10 0 0 1 20 0v14z%22 fill=%22%236E1A27%22/%3E%3Cpath d=%22M9 20l6-4 4 5 4-3M10 26l5-3 7 2%22 stroke=%22white%22 stroke-width=%221.6%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<div class="bg" id="bg" aria-hidden="true"></div>
+
+<main class="app" id="app">
+
+  <!-- ========== 1. Вход 18+ ========== -->
+  <section class="view view--gate is-active" id="v-gate" aria-labelledby="gate-t">
+    <div class="gate__arches" id="gate-arches" aria-hidden="true"></div>
+    <p class="kicker">Томский центр современной культуры</p>
+    <h1 class="gate__t" id="gate-t"><span>Винный вечер</span><span>во Второве</span></h1>
+    <p class="gate__lead">Попробуйте вина, угадайте ароматы, налейте оценку — и узнайте своё винное звание.</p>
+    <div class="gate__q">
+      <p>Вам уже есть 18 лет?</p>
+      <div class="gate__btns">
+        <button class="btn btn--carpet" id="age-yes" type="button">Да, мне есть 18</button>
+        <button class="btn btn--ghost" id="age-no" type="button">Нет</button>
+      </div>
+      <p class="gate__no" id="age-no-msg" hidden>Дегустация только для гостей старше 18 лет. Загляните в «Иллюзион» и на выставки центра — там интересно в любом возрасте.</p>
+    </div>
+    <p class="legal">Чрезмерное употребление алкоголя вредит вашему здоровью</p>
+  </section>
+
+  <!-- ========== 2. Выбор сета ========== -->
+  <section class="view view--sets" id="v-sets" aria-labelledby="sets-t">
+    <header class="top">
+      <span class="top__brand">ТЦСК · Второв</span>
+    </header>
+    <h2 class="sets__t" id="sets-t">Выберите сет</h2>
+    <p class="sets__lead">Три сета — три истории здания. Листайте.</p>
+    <div class="sets__track" id="sets-track" tabindex="0" aria-label="Сеты, листайте в сторону"></div>
+    <div class="sets__dots" id="sets-dots" aria-hidden="true"></div>
+  </section>
+
+  <!-- ========== 3. Колода вин ========== -->
+  <section class="view view--deck" id="v-deck" aria-labelledby="deck-t">
+    <header class="top">
+      <button class="icon-btn" id="deck-back" type="button" aria-label="К выбору сета"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="top__mid">
+        <h2 class="top__t" id="deck-t">Сет</h2>
+        <div class="progress" id="progress" aria-hidden="true"></div>
+      </div>
+      <span class="top__count" id="deck-count">1/4</span>
+    </header>
+
+    <div class="deck" id="deck" aria-live="polite"></div>
+
+    <div class="deck__ctrl">
+      <button class="icon-btn icon-btn--lg" id="prev" type="button" aria-label="Предыдущее вино"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="btn btn--carpet deck__go" id="taste-btn" type="button">Дегустировать</button>
+      <button class="icon-btn icon-btn--lg" id="next" type="button" aria-label="Следующее вино"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <p class="deck__hint" id="deck-hint">Свайп — следующее вино · тап — перевернуть карточку</p>
+  </section>
+
+  <!-- ========== 4. Финал ========== -->
+  <section class="view view--final" id="v-final" aria-labelledby="final-t">
+    <header class="top"><span class="top__brand">Ваш результат</span></header>
+    <div class="medal" id="medal">
+      <div class="medal__arch" id="medal-arch" aria-hidden="true"></div>
+      <p class="medal__k">Ваше винное звание</p>
+      <h2 class="medal__t" id="final-t">—</h2>
+      <p class="medal__line" id="final-line"></p>
+    </div>
+    <p class="final__text" id="final-text"></p>
+    <dl class="stats" id="stats"></dl>
+    <div class="fav" id="fav"></div>
+    <div class="share">
+      <p class="share__t">Поделитесь званием</p>
+      <div class="share__btns">
+        <a class="sbtn sbtn--vk" id="share-vk" href="#" target="_blank" rel="noopener">ВКонтакте</a>
+        <a class="sbtn sbtn--max" id="share-max" href="#" target="_blank" rel="noopener">MAX</a>
+        <button class="sbtn" id="share-img" type="button">Картинка для сторис</button>
+      </div>
+      <p class="share__note" id="share-note" aria-live="polite"></p>
+    </div>
+    <div class="final__more">
+      <button class="btn btn--ghost" id="other-set" type="button">Попробовать другой сет</button>
+    </div>
+    <p class="legal">Чрезмерное употребление алкоголя вредит вашему здоровью</p>
+  </section>
+</main>
+
+<!-- ========== Дегустационная шторка ========== -->
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t" hidden>
+  <div class="sheet__scrim" data-close></div>
+  <div class="sheet__panel" id="sheet-panel">
+    <div class="sheet__grab" aria-hidden="true"></div>
+    <div class="steps" aria-hidden="true"><i class="is-on"></i><i></i><i></i></div>
+
+    <div class="step is-on" data-step="0">
+      <h3 class="sheet__t" id="sheet-t">Что вы чувствуете в аромате?</h3>
+      <p class="sheet__p">Покрутите бокал, вдохните. Выберите до трёх.</p>
+      <div class="aromas" id="aromas" role="group" aria-label="Ароматы"></div>
+      <button class="btn btn--carpet sheet__next" id="to-body" type="button" disabled>Дальше</button>
+    </div>
+
+    <div class="step" data-step="1">
+      <h3 class="sheet__t">Лёгкое или насыщенное?</h3>
+      <p class="sheet__p">Как вино ощущается во рту — как вода или как сливки.</p>
+      <div class="body">
+        <svg class="body__glass" id="body-glass" viewBox="0 0 200 160" aria-hidden="true"></svg>
+        <input class="range" id="body-range" type="range" min="1" max="5" step="1" value="3" aria-label="Насыщенность вина" aria-valuetext="Среднее">
+        <div class="range__labels"><span>Лёгкое</span><span id="body-label">Среднее</span><span>Плотное</span></div>
+      </div>
+      <button class="btn btn--carpet sheet__next" id="to-rate" type="button">Дальше</button>
+    </div>
+
+    <div class="step" data-step="2">
+      <h3 class="sheet__t">Налейте оценку</h3>
+      <p class="sheet__p">Тяните пальцем вверх по бокалу: чем больше нравится, тем полнее бокал.</p>
+      <div class="pour">
+        <div class="pour__glass" id="pour" role="slider" tabindex="0" aria-label="Оценка вина" aria-valuemin="1" aria-valuemax="5" aria-valuenow="0"></div>
+        <div class="pour__side">
+          <p class="pour__n" id="pour-n">—</p>
+          <p class="pour__w" id="pour-w">Потяните вверх</p>
+        </div>
+      </div>
+      <button class="btn btn--carpet sheet__next" id="finish-wine" type="button" disabled>Готово</button>
+    </div>
+
+    <div class="step" data-step="3">
+      <h3 class="sheet__t" id="res-t">Сомелье тоже это слышит!</h3>
+      <div class="res" id="res"></div>
+      <div class="sheet__row">
+        <button class="btn btn--ghost-dark" id="order-btn" type="button">Заказать бокал</button>
+        <button class="btn btn--carpet" id="next-wine" type="button">Следующее вино</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== Экран для бармена ========== -->
+<div class="order" id="order" role="dialog" aria-modal="true" aria-labelledby="order-t" hidden>
+  <div class="order__card">
+    <p class="kicker">Покажите экран бармену</p>
+    <div class="order__bottle" id="order-bottle" aria-hidden="true"></div>
+    <h3 class="order__t" id="order-t">—</h3>
+    <p class="order__m" id="order-m"></p>
+    <p class="order__p" id="order-p"></p>
+    <button class="btn btn--ghost-dark" id="order-close" type="button">Закрыть</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="vendor/gsap.min.js" defer></script>
+<script src="js/data.js" defer></script>
+<script src="js/app.js" defer></script>
+</body>
+</html>
